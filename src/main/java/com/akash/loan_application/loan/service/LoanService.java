@@ -13,8 +13,7 @@ import com.akash.loan_application.loan.exception.LoanNotFoundException;
 import com.akash.loan_application.loan.repository.LoanApplicationRepository;
 import com.akash.loan_application.user.api.UserModuleApi;
 import com.akash.loan_application.user.api.UserProfile;
-import com.akash.loan_application.user.dto.UserResponseDTO;
-import com.akash.loan_application.user.service.UserService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

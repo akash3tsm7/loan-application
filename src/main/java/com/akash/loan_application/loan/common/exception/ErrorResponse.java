@@ -1,4 +1,4 @@
-package com.akash.loan_application.user.exception;
+package com.akash.loan_application.loan.common.exception;
 
 import java.time.LocalDateTime;
 
