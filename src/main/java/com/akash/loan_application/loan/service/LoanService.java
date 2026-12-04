@@ -11,6 +11,8 @@ import com.akash.loan_application.loan.entity.LoanStatus;
 import com.akash.loan_application.loan.exception.LoanAlreadyEvaluatedException;
 import com.akash.loan_application.loan.exception.LoanNotFoundException;
 import com.akash.loan_application.loan.repository.LoanApplicationRepository;
+import com.akash.loan_application.user.api.UserModuleApi;
+import com.akash.loan_application.user.api.UserProfile;
 import com.akash.loan_application.user.dto.UserResponseDTO;
 import com.akash.loan_application.user.service.UserService;
 import org.springframework.stereotype.Service;
@@ -22,12 +24,12 @@ import java.util.List;
 public class LoanService {
 
     private final LoanApplicationRepository loanRepository;
-    private final UserService userService;
+    private final UserModuleApi userModuleApi;
     private final LoanApprovalService loanApprovalService;
 
-    public LoanService(LoanApplicationRepository loanRepository, UserService userService, LoanApprovalService loanApprovalService) {
+    public LoanService(LoanApplicationRepository loanRepository, UserModuleApi userModuleApi, LoanApprovalService loanApprovalService) {
         this.loanRepository = loanRepository;
-        this.userService = userService;
+        this.userModuleApi = userModuleApi;
         this.loanApprovalService = loanApprovalService;
 
     }
@@ -35,7 +37,7 @@ public class LoanService {
     @Transactional
     public LoanResponseDTO createLoan(LoanRequestDTO requestDTO) {
 
-        userService.getUserById(requestDTO.getUserId());
+        userModuleApi.getUserProfile(requestDTO.getUserId());
 
         LoanApplication loan = new LoanApplication(requestDTO.getUserId(), requestDTO.getLoanAmount(), requestDTO.getLoanType());
 
@@ -55,7 +57,7 @@ public class LoanService {
     @Transactional(readOnly = true)
     public List<LoanResponseDTO> getLoansByUserId(Long userId) {
 
-        userService.getUserById(userId);
+        userModuleApi.getUserProfile(userId);
 
         return loanRepository
                 .findByUserIdOrderByApplicationDateDesc(userId)
@@ -74,9 +76,9 @@ public class LoanService {
             throw new LoanAlreadyEvaluatedException("This loan application has already been evaluated.");
         }
 
-        UserResponseDTO user = userService.getUserById(loan.getUserId());
+        UserProfile user = userModuleApi.getUserProfile(loan.getUserId());
 
-        ApplicantProfile applicant = new ApplicantProfile(user.getAge(), user.getMonthlyIncome());
+        ApplicantProfile applicant = new ApplicantProfile(user.age(), user.monthlyIncome());
 
         LoanApprovalDecision decision = loanApprovalService.evaluate(applicant, loan.getLoanAmount());
 

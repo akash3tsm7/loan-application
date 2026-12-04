@@ -1,5 +1,7 @@
 package com.akash.loan_application.user.service;
 
+import com.akash.loan_application.user.api.UserModuleApi;
+import com.akash.loan_application.user.api.UserProfile;
 import com.akash.loan_application.user.dto.UserRequestDTO;
 import com.akash.loan_application.user.dto.UserResponseDTO;
 import com.akash.loan_application.user.entity.User;
@@ -11,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class UserService {
+public class UserService implements UserModuleApi {
 
     private final UserRepository userRepository;
 
@@ -79,5 +81,13 @@ public class UserService {
     private UserResponseDTO convertToResponseDTO(User user){
 
         return new UserResponseDTO(user.getId(), user.getName(), user.getEmail(), user.getPhone(), user.getAge(), user.getMonthlyIncome());
+    }
+
+    @Override
+    public UserProfile getUserProfile(Long userId) {
+
+        UserResponseDTO user = getUserById(userId);
+
+        return new UserProfile(user.getId(), user.getAge(), user.getMonthlyIncome());
     }
 }
