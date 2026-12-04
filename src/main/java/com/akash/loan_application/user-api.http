@@ -1,0 +1,79 @@
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "Rahul",
+  "email": "rahul@gmail.com",
+  "phone": "9876543210",
+  "age": 25,
+  "monthlyIncome": 45000.00
+}
+###
+
+GET http://localhost:8080/api/users/1
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "Priya",
+  "email": "priya@gmail.com",
+  "phone": "9876543211",
+  "age": 24,
+  "monthlyIncome": 55000.00
+}
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "Ananya",
+  "email": "ananya@example.com",
+  "phone": "9876543212",
+  "age": 23,
+  "monthlyIncome": 40000.00
+}
+###
+
+GET http://localhost:8080/api/users/7
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "Karthik",
+  "email": "karthik@example.com",
+  "phone": "9876543213",
+  "age": 25,
+  "monthlyIncome": 50000.00
+}
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "invalid-email",
+  "phone": "9876543213",
+  "age": 15,
+  "monthlyIncome": -5000
+}
+###
+
+GET http://localhost:8080/api/users/999
+###
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "wrong-email",
+  "phone": "9876543210",
+  "age": 15,
+  "monthlyIncome": -1000
+}
