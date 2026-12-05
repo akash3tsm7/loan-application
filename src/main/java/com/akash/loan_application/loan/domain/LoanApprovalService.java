@@ -34,7 +34,7 @@ public class LoanApprovalService {
         BigDecimal maximumLoanAmount = applicant.monthlyIncome().multiply(MAXIMUM_INCOME_MULTIPLIER);
 
         if (loanAmount.compareTo(maximumLoanAmount) > 0) {
-            return new LoanApprovalDecision(false, "Requested loan exceeds the illustrative eligibility limit.");
+            return new LoanApprovalDecision(false, "Requested loan exceeds the eligibility limit.");
         }
 
         return new LoanApprovalDecision(true, "Applicant satisfies the illustrative eligibility rules.");

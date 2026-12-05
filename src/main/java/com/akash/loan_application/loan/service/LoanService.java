@@ -33,19 +33,17 @@ public class LoanService {
 
     }
 
-    @Transactional
     public LoanResponseDTO createLoan(LoanRequestDTO requestDTO) {
 
-        userModuleApi.getUserProfile(requestDTO.getUserId());
+        userModuleApi.getUserProfile(requestDTO.userId());
 
-        LoanApplication loan = new LoanApplication(requestDTO.getUserId(), requestDTO.getLoanAmount(), requestDTO.getLoanType());
+        LoanApplication loan = new LoanApplication(requestDTO.userId(), requestDTO.loanAmount(), requestDTO.loanType());
 
         LoanApplication savedLoan = loanRepository.save(loan);
 
         return convertToDTO(savedLoan);
     }
 
-    @Transactional
     public LoanResponseDTO getLoanById(Long id) {
         LoanApplication loan = loanRepository.findById(id)
                 .orElseThrow(() -> new LoanNotFoundException("Loan application not found: " + id));
@@ -53,7 +51,6 @@ public class LoanService {
         return convertToDTO(loan);
     }
 
-    @Transactional(readOnly = true)
     public List<LoanResponseDTO> getLoansByUserId(Long userId) {
 
         userModuleApi.getUserProfile(userId);
@@ -65,7 +62,6 @@ public class LoanService {
                 .toList();
     }
 
-    @Transactional
     public LoanEvaluationResponseDTO evaluateLoan(Long loanId) {
 
         LoanApplication loan = loanRepository.findById(loanId)
