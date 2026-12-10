@@ -1,0 +1,120 @@
+@userSvc = http://localhost:8081
+@loanSvc = http://localhost:8080
+
+### ===== 1. CREATE USER (eligible applicant: age 22, income 50,000) =====
+POST {{userSvc}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Akash",
+  "email": "demo{{$timestamp}}@example.com",
+  "phone": "9999999999",
+  "age": 22,
+  "monthlyIncome": 50000
+}
+
+> {%
+  client.global.set("userId", response.body.id);
+  client.global.set("demoEmail", response.body.email);
+%}
+
+### ===== 2. GET USER =====
+GET {{userSvc}}/api/users/{{userId}}
+
+### ===== 3. PROFILE (only age + income, no email: this is what loan-application sees) =====
+GET {{userSvc}}/api/users/{{userId}}/profile
+
+### ===== 4. APPLY FOR LOAN 500,000 (loan-application calls user-service to check user) =====
+POST {{loanSvc}}/api/loans
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "loanAmount": 500000,
+  "loanType": "PERSONAL"
+}
+
+> {%
+  client.global.set("loanId", response.body.id);
+%}
+
+### ===== 5. EVALUATE -> APPROVED (limit = 20 x 50,000 = 1,000,000) =====
+POST {{loanSvc}}/api/loans/{{loanId}}/evaluate
+
+### ===== 6. EVALUATE AGAIN -> 409 already evaluated =====
+POST {{loanSvc}}/api/loans/{{loanId}}/evaluate
+
+### ===== 7. SECOND LOAN 2,000,000 (above limit) =====
+POST {{loanSvc}}/api/loans
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "loanAmount": 2000000,
+  "loanType": "HOME"
+}
+
+> {%
+  client.global.set("loanId2", response.body.id);
+%}
+
+### ===== 8. EVALUATE -> REJECTED with reason =====
+POST {{loanSvc}}/api/loans/{{loanId2}}/evaluate
+
+### ===== 9. ALL LOANS OF THE USER (newest first) =====
+GET {{loanSvc}}/api/loans/user/{{userId}}
+
+### ===== ERROR HANDLING =====
+
+### 10. Duplicate email -> 409
+POST {{userSvc}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Someone Else",
+  "email": "{{demoEmail}}",
+  "age": 30,
+  "monthlyIncome": 40000
+}
+
+### 11. Invalid payload (bad email, age 17) -> 400
+POST {{userSvc}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Bad",
+  "email": "not-an-email",
+  "age": 17,
+  "monthlyIncome": 40000
+}
+
+### 12. Loan for unknown user -> 404 (comes from user-service via REST)
+POST {{loanSvc}}/api/loans
+Content-Type: application/json
+
+{
+  "userId": 99999,
+  "loanAmount": 1000,
+  "loanType": "PERSONAL"
+}
+
+### 13. Invalid loan type -> 400
+POST {{loanSvc}}/api/loans
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "loanAmount": 1000,
+  "loanType": "CAR"
+}
+
+### ===== RESILIENCE: STOP user-service FIRST, then run this =====
+### 14. Loan while user-service is down -> clean 503, no stack trace
+POST {{loanSvc}}/api/loans
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "loanAmount": 1000,
+  "loanType": "PERSONAL"
+}
