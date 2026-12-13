@@ -1,8 +1,8 @@
 package com.akash.loan_application.service.impl;
 
-import com.akash.loan_application.domain.ApplicantProfile;
-import com.akash.loan_application.domain.LoanApprovalDecision;
-import com.akash.loan_application.domain.LoanApprovalService;
+import com.akash.loan_application.dto.ApplicantProfile;
+import com.akash.loan_application.dto.LoanApprovalDecision;
+import com.akash.loan_application.service.LoanApprovalService;
 import com.akash.loan_application.dto.LoanEvaluationResponseDTO;
 import com.akash.loan_application.entity.LoanApplication;
 import com.akash.loan_application.dto.LoanRequestDTO;
@@ -10,6 +10,7 @@ import com.akash.loan_application.dto.LoanResponseDTO;
 import com.akash.loan_application.entity.LoanStatus;
 import com.akash.loan_application.exception.LoanAlreadyEvaluatedException;
 import com.akash.loan_application.exception.LoanNotFoundException;
+import com.akash.loan_application.mapper.LoanMapper;
 import com.akash.loan_application.repository.LoanApplicationRepository;
 import com.akash.loan_application.client.UserModuleApi;
 import com.akash.loan_application.dto.UserProfile;
@@ -25,12 +26,13 @@ public class LoanServiceImpl implements LoanService {
     private final LoanApplicationRepository loanRepository;
     private final UserModuleApi userModuleApi;
     private final LoanApprovalService loanApprovalService;
+    private final LoanMapper loanMapper;
 
-    public LoanServiceImpl(LoanApplicationRepository loanRepository, UserModuleApi userModuleApi, LoanApprovalService loanApprovalService) {
+    public LoanServiceImpl(LoanApplicationRepository loanRepository, UserModuleApi userModuleApi, LoanApprovalService loanApprovalService, LoanMapper loanMapper) {
         this.loanRepository = loanRepository;
         this.userModuleApi = userModuleApi;
         this.loanApprovalService = loanApprovalService;
-
+        this.loanMapper = loanMapper;
     }
 
     @Override
@@ -38,11 +40,11 @@ public class LoanServiceImpl implements LoanService {
 
         userModuleApi.getUserProfile(requestDTO.userId());
 
-        LoanApplication loan = new LoanApplication(requestDTO.userId(), requestDTO.loanAmount(), requestDTO.loanType());
+        LoanApplication loan = loanMapper.toEntity(requestDTO);
 
         LoanApplication savedLoan = loanRepository.save(loan);
 
-        return convertToDTO(savedLoan);
+        return loanMapper.toResponse(savedLoan);
     }
 
     @Override
@@ -50,7 +52,7 @@ public class LoanServiceImpl implements LoanService {
         LoanApplication loan = loanRepository.findById(id)
                 .orElseThrow(() -> new LoanNotFoundException("Loan application not found: " + id));
 
-        return convertToDTO(loan);
+        return loanMapper.toResponse(loan);
     }
 
     @Override
@@ -58,11 +60,7 @@ public class LoanServiceImpl implements LoanService {
 
         userModuleApi.getUserProfile(userId);
 
-        return loanRepository
-                .findByUserIdOrderByApplicationDateDesc(userId)
-                .stream()
-                .map(this::convertToDTO)
-                .toList();
+        return loanMapper.toResponseList(loanRepository.findByUserIdOrderByApplicationDateDesc(userId));
     }
 
     @Override
@@ -77,7 +75,7 @@ public class LoanServiceImpl implements LoanService {
 
         UserProfile user = userModuleApi.getUserProfile(loan.getUserId());
 
-        ApplicantProfile applicant = new ApplicantProfile(user.age(), user.monthlyIncome());
+        ApplicantProfile applicant = loanMapper.toApplicant(user);
 
         LoanApprovalDecision decision = loanApprovalService.evaluate(applicant, loan.getLoanAmount());
 
@@ -88,12 +86,5 @@ public class LoanServiceImpl implements LoanService {
         loanRepository.save(loan);
 
         return new LoanEvaluationResponseDTO(loan.getId(), loan.getStatus(), decision.approved(), decision.reason());
-
     }
-
-    private LoanResponseDTO convertToDTO(LoanApplication loan) {
-
-        return new LoanResponseDTO(loan.getId(), loan.getUserId(), loan.getLoanAmount(), loan.getLoanType(), loan.getStatus(), loan.getApplicationDate());
-    }
-
 }

@@ -1,5 +1,8 @@
 package com.akash.loan_application.domain;
 
+import com.akash.loan_application.dto.ApplicantProfile;
+import com.akash.loan_application.dto.LoanApprovalDecision;
+import com.akash.loan_application.service.LoanApprovalService;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

@@ -1,7 +1,7 @@
 package com.akash.loan_application.service.impl;
 
 import com.akash.loan_application.client.UserModuleApi;
-import com.akash.loan_application.domain.LoanApprovalService;
+import com.akash.loan_application.service.LoanApprovalService;
 import com.akash.loan_application.dto.LoanEvaluationResponseDTO;
 import com.akash.loan_application.dto.LoanRequestDTO;
 import com.akash.loan_application.dto.LoanResponseDTO;
@@ -12,10 +12,12 @@ import com.akash.loan_application.entity.LoanType;
 import com.akash.loan_application.exception.ApplicantNotFoundException;
 import com.akash.loan_application.exception.LoanAlreadyEvaluatedException;
 import com.akash.loan_application.exception.LoanNotFoundException;
+import com.akash.loan_application.mapper.LoanMapper;
 import com.akash.loan_application.repository.LoanApplicationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -48,11 +50,15 @@ class LoanServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        loanService = new LoanServiceImpl(loanRepository, userModuleApi, new LoanApprovalService());
+        loanService = new LoanServiceImpl(loanRepository, userModuleApi, new LoanApprovalService(), Mappers.getMapper(LoanMapper.class));
     }
 
     private static BigDecimal bd(String value) {
         return new BigDecimal(value);
+    }
+
+    private static LoanApplication loan(long userId, String amount, LoanType type) {
+        return LoanApplication.builder().userId(userId).loanAmount(bd(amount)).loanType(type).build();
     }
 
     @Test
@@ -92,8 +98,8 @@ class LoanServiceImplTest {
     void getLoansByUserId_checksUserExistsBeforeQuerying() {
         when(userModuleApi.getUserProfile(1L)).thenReturn(new UserProfile(1L, 25, bd("50000")));
         when(loanRepository.findByUserIdOrderByApplicationDateDesc(1L)).thenReturn(List.of(
-                new LoanApplication(1L, bd("1000"), LoanType.PERSONAL),
-                new LoanApplication(1L, bd("2000"), LoanType.HOME)));
+                loan(1L, "1000", LoanType.PERSONAL),
+                loan(1L, "2000", LoanType.HOME)));
 
         List<LoanResponseDTO> loans = loanService.getLoansByUserId(1L);
 
@@ -105,7 +111,7 @@ class LoanServiceImplTest {
 
     @Test
     void evaluateLoan_approvesEligibleLoan() {
-        LoanApplication loan = new LoanApplication(1L, bd("500000"), LoanType.PERSONAL);
+        LoanApplication loan = loan(1L, "500000", LoanType.PERSONAL);
         when(loanRepository.findById(10L)).thenReturn(Optional.of(loan));
         when(userModuleApi.getUserProfile(1L)).thenReturn(new UserProfile(1L, 25, bd("50000")));
 
@@ -119,7 +125,7 @@ class LoanServiceImplTest {
 
     @Test
     void evaluateLoan_rejectsLoanAboveEligibilityLimit() {
-        LoanApplication loan = new LoanApplication(2L, bd("500000"), LoanType.HOME);   // limit is 20 x 20000 = 400000
+        LoanApplication loan = loan(2L, "500000", LoanType.HOME);   // limit is 20 x 20000 = 400000
         when(loanRepository.findById(11L)).thenReturn(Optional.of(loan));
         when(userModuleApi.getUserProfile(2L)).thenReturn(new UserProfile(2L, 30, bd("20000")));
 
@@ -133,7 +139,7 @@ class LoanServiceImplTest {
 
     @Test
     void evaluateLoan_alreadyEvaluated_doesNotCallUserServiceOrSave() {
-        LoanApplication loan = new LoanApplication(1L, bd("1000"), LoanType.EDUCATION);
+        LoanApplication loan = loan(1L, "1000", LoanType.EDUCATION);
         loan.setStatus(LoanStatus.APPROVED);
         when(loanRepository.findById(12L)).thenReturn(Optional.of(loan));
 

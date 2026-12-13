@@ -1,5 +1,7 @@
-package com.akash.loan_application.domain;
+package com.akash.loan_application.service;
 
+import com.akash.loan_application.dto.ApplicantProfile;
+import com.akash.loan_application.dto.LoanApprovalDecision;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

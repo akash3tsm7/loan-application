@@ -1,12 +1,15 @@
 package com.akash.loan_application.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "loan_applications")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LoanApplication {
 
     @Id
@@ -26,47 +29,18 @@ public class LoanApplication {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @Setter
     private LoanStatus status;
 
     @Column(name = "application_date", nullable = false)
     private LocalDateTime applicationDate;
 
-    protected LoanApplication() {
-    }
-
+    @Builder
     public LoanApplication(Long userId, BigDecimal loanAmount, LoanType loanType) {
         this.userId = userId;
         this.loanAmount = loanAmount;
         this.loanType = loanType;
         this.status = LoanStatus.PENDING;
         this.applicationDate = LocalDateTime.now();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public BigDecimal getLoanAmount() {
-        return loanAmount;
-    }
-
-    public LoanType getLoanType() {
-        return loanType;
-    }
-
-    public LoanStatus getStatus() {
-        return status;
-    }
-
-    public LocalDateTime getApplicationDate() {
-        return applicationDate;
-    }
-
-    public void setStatus(LoanStatus status) {
-        this.status = status;
     }
 }

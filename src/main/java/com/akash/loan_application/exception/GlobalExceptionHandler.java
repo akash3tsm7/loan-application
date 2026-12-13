@@ -1,6 +1,5 @@
 package com.akash.loan_application.exception;
 
-import com.akash.loan_application.dto.ErrorResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;

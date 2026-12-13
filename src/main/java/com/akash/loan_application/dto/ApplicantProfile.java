@@ -1,4 +1,4 @@
-package com.akash.loan_application.domain;
+package com.akash.loan_application.dto;
 
 import java.math.BigDecimal;
 

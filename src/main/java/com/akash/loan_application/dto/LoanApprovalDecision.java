@@ -1,4 +1,4 @@
-package com.akash.loan_application.domain;
+package com.akash.loan_application.dto;
 
 public record LoanApprovalDecision (
         boolean approved,
